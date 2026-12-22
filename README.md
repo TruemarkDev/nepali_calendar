@@ -8,6 +8,12 @@ A Ruby gem for Bikram Sambat (BS, the Nepali calendar) dates and conversion to a
 gem 'nepali_calendar', github: 'TruemarkDev/nepali_calendar'
 ```
 
+To pin a release, add its tag. This line works once the v2.0.0 release exists, which it does not yet:
+
+```ruby
+gem 'nepali_calendar', github: 'TruemarkDev/nepali_calendar', tag: 'v2.0.0'
+```
+
 Requires Ruby 3.3 or later. There are no runtime dependencies.
 
 ## Usage
@@ -203,6 +209,10 @@ bundle exec rake
 ```
 
 `bundle exec rake` runs the specs and RuboCop; `rake spec` and `rake rubocop` run them separately. The style is the Shopify Ruby style with one change: single-quoted strings unless the string needs interpolation or an escape. Run `lefthook install` once to lint staged files before each commit and run the specs before each push. Guidance for coding agents is in `AGENTS.md`.
+
+## Releases
+
+A push to `master` that changes `lib/`, `app/` or the gemspec is released by [CI](.github/workflows/release.yml): the next patch version, or the version in `lib/nepali_calendar/version.rb` when a pull request raised it for a minor or major release. Each release is a `v` tag and a GitHub release with the built gem and `SHA256SUMS.txt`. The gem is not published to rubygems.org; the `nepali_calendar` there is the upstream author's. The workflow has not run yet.
 
 ## License
 

@@ -21,6 +21,7 @@ upgrade first and move to the new objects later.
 - `BsCalendar` and `AdCalendar` work as hash keys and with `uniq`, and their
   `as_json` returns `year`, `month`, `day`, `wday`, `month_name` and `wday_name`.
 - `benchmark/conversion.rb`.
+- A GitHub Actions release workflow that tags `master` and publishes a GitHub release (not yet run).
 - RuboCop on the Shopify style with the performance, RSpec and Rake cops,
   a lefthook configuration, and `AGENTS.md` with the Claude Code setup in `.claude/`.
 

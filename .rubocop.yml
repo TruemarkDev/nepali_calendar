@@ -70,9 +70,10 @@ RSpec/ExampleLength:
     - hash
     - heredoc
 
-# These two specs cover behaviour that spans classes, so they are described by a sentence.
+# These specs cover behaviour that spans classes or a script, so they are described by a sentence.
 RSpec/DescribeClass:
   Exclude:
+    - "spec/release_plan_spec.rb"
     - "spec/conversion_spec.rb"
     - "spec/legacy_spec.rb"
     - "spec/railtie_spec.rb"

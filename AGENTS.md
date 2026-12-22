@@ -28,6 +28,7 @@ A Ruby gem (Ruby 3.3+) that converts between Bikram Sambat (BS) and Gregorian (A
 - Every behaviour change comes with a spec.
 - Measure performance-sensitive changes with the benchmark before and after.
 - Commit or push only when asked.
+- CI releases from `master` (`.github/workflows/release.yml`, not yet run): a merge that changes `lib/`, `app/` or the gemspec is released, with the version picked by `script/release_plan.rb`. Raise `version.rb` only for a minor or major release, and do not create `v*` tags by hand.
 
 ## Verification
 
