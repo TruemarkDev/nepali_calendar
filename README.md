@@ -182,7 +182,7 @@ Check code that uses the result of `FiscalYear#beginning_of_year` or `#end_of_ye
 
 BS 2000-01-01 to 2090-12-30 (AD 1943-04-14 to 2034-04-13). Fiscal year 2090/91 ends outside this range, so asking for its end date raises `OutOfRange`. `FiscalYear.fiscal_years_list_in_ad` always includes the fiscal year after the current one, so it will raise from 1 Shrawan 2089 (2032-07-16) unless the table has been extended by then.
 
-Month lengths are in [lib/nepali_calendar/month_lengths.rb](lib/nepali_calendar/month_lengths.rb). The specs check the first day of every month of 2083 to 2085 against Nepali Patro as read on 2026-12-22. A correction is a one-line change to that file, plus a spec that cites the published source, and an update to the table digest pinned in the specs.
+Month lengths are in [lib/nepali_calendar/month_lengths.rb](lib/nepali_calendar/month_lengths.rb). The specs check the first day of every month of 2083 to 2085 against Nepali Patro, and the end of 2081 against dated sources, all as read on 2026-12-22. A correction is a one-line change to that file, plus a spec that cites the published source, and an update to the table digest pinned in the specs.
 
 ## Performance
 
