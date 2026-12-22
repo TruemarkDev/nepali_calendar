@@ -36,6 +36,14 @@ RSpec.describe NepaliCalendar::BsDate do
     end
   end
 
+  describe 'the Julian day number' do
+    it 'reads and builds from it, as jd too, the name Ruby gives it' do
+      expect([date.julian_day, date.jd]).to all(eq(date.to_date.jd))
+      expect(described_class.julian_day(date.julian_day)).to eq(date)
+      expect(described_class.jd(date.julian_day)).to eq(date)
+    end
+  end
+
   describe '.valid_date?' do
     it 'answers without raising' do
       expect(described_class.valid_date?(2082, 3, 32)).to be(true)

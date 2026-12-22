@@ -48,17 +48,20 @@ module NepaliCalendar
     end
 
     def weeks
-      from = first_day.jd - first_day.wday
-      upto = last_day.jd + 6 - last_day.wday
-      (from..upto).map { |jd| BsDate.jd(jd) if Table.jd?(jd) }.each_slice(7).to_a
+      week_start = first_day.julian_day - first_day.wday
+      week_end = last_day.julian_day + 6 - last_day.wday
+      days = (week_start..week_end).map do |julian_day|
+        BsDate.julian_day(julian_day) if Table.julian_day?(julian_day)
+      end
+      days.each_slice(7).to_a
     end
 
     def first?
-      first_day.jd == Table::FIRST_JD
+      first_day.julian_day == Table::FIRST_JULIAN_DAY
     end
 
     def last?
-      last_day.jd == Table::LAST_JD
+      last_day.julian_day == Table::LAST_JULIAN_DAY
     end
 
     def include?(date)

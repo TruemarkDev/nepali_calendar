@@ -59,9 +59,9 @@ RSpec.describe 'the 1.x API' do
     end
 
     it 'builds from a view context and fields, ignoring the weekday it is handed' do
-      built = described_class.new(nil, year: 2082, month: 3, day: 1, wday: 1)
-      expect(built.end_of_month.day).to eq(32)
-      expect(built.wday).to eq(1)
+      calendar = described_class.new(nil, year: 2082, month: 3, day: 1, wday: 1)
+      expect(calendar.end_of_month.day).to eq(32)
+      expect(calendar.wday).to eq(1)
       expect(described_class.new(nil, { year: '2082', month: '9', day: '7' }).wday).to eq(2)
     end
 
@@ -117,8 +117,8 @@ RSpec.describe 'the 1.x API' do
     end
 
     it 'converts the first month of the table' do
-      first = described_class.bs_to_ad(2000, 1, 1)
-      expect(first.to_date).to eq(Date.new(1943, 4, 14))
+      first_day = described_class.bs_to_ad(2000, 1, 1)
+      expect(first_day.to_date).to eq(Date.new(1943, 4, 14))
     end
 
     it 'returns today' do

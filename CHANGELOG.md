@@ -12,6 +12,7 @@ upgrade first and move to the new objects later.
 - `NepaliCalendar::BsDate`, an immutable, comparable Bikram Sambat date with
   arithmetic, ranges, parsing and `strftime`, in English or Nepali.
 - `Date#to_bs`, `Time#to_bs` and `BsDate#to_date`.
+- `BsDate#julian_day` and `BsDate.julian_day`, with `jd` as an alias for each.
 - `NepaliCalendar::Month`, with its days, its weeks and its AD date range.
 - `FiscalYear.for`, `FiscalYear.current`, `#name`, `#dates`, `#to_date_range`,
   `#days`, `#include?`, `#pred`, and comparison, so fiscal years work in ranges.

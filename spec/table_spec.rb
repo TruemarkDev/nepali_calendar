@@ -19,8 +19,8 @@ RSpec.describe NepaliCalendar::Table do
   end
 
   it 'starts on 14 April 1943 and ends on 13 April 2034' do
-    expect(Date.jd(described_class::FIRST_JD)).to eq(Date.new(1943, 4, 14))
-    expect(Date.jd(described_class::LAST_JD)).to eq(Date.new(2034, 4, 13))
+    expect(Date.jd(described_class::FIRST_JULIAN_DAY)).to eq(Date.new(1943, 4, 14))
+    expect(Date.jd(described_class::LAST_JULIAN_DAY)).to eq(Date.new(2034, 4, 13))
   end
 
   it 'is frozen all the way down' do

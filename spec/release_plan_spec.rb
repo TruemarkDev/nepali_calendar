@@ -20,7 +20,7 @@ RSpec.describe 'script/release_plan.rb' do
     'GIT_COMMITTER_EMAIL' => 'spec@example.com',
   }
 
-  let(:dir) { Dir.mktmpdir }
+  let(:repository) { Dir.mktmpdir }
 
   before do
     git('init', '--quiet')
@@ -28,19 +28,19 @@ RSpec.describe 'script/release_plan.rb' do
     git('tag', 'v1.0.0')
   end
 
-  after { FileUtils.remove_entry(dir) }
+  after { FileUtils.remove_entry(repository) }
 
-  define_method(:git) do |*args|
-    output, status = Open3.capture2e(env, 'git', *args, chdir: dir)
+  define_method(:git) do |*arguments|
+    output, status = Open3.capture2e(env, 'git', *arguments, chdir: repository)
     raise output unless status.success?
   end
 
   define_method(:plan) do
-    Open3.capture3(env, RbConfig.ruby, script, chdir: dir)
+    Open3.capture3(env, RbConfig.ruby, script, chdir: repository)
   end
 
   def commit(path, content)
-    file = File.join(dir, path)
+    file = File.join(repository, path)
     FileUtils.mkdir_p(File.dirname(file))
     File.write(file, content)
     git('add', path)

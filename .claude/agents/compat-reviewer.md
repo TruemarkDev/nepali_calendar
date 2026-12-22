@@ -20,6 +20,10 @@ You review changes to the nepali_calendar gem. Read `AGENTS.md` first. Do not ed
 - Chaitra to Baisakh, and the fiscal year turn from Ashad to Shrawan.
 - Weekdays, `>>` clamping, and `Date`, `Time` and `DateTime` input.
 
+## Names
+
+- Names say what the value is: no abbreviations or single letters. `bs` and `ad` are the calendars' names. RuboCop only checks length, so read new names for meaning.
+
 ## Report
 
 Findings first, most serious first, each with `file:line`, the input that shows it and the actual and expected result. Say what you ran and what you did not check.

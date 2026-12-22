@@ -65,18 +65,18 @@ RSpec.describe NepaliCalendar::FiscalYear do # rubocop:disable RSpec/MultipleDes
     expect(described_class.fiscal_year_in_bs_for_ad_date(Date.new(2021, 3, 22)).to_s).to eq('7778')
   end
 
-  it 'does not hold a date outside the table' do
-    [Date.new(1900, 1, 1), Date.new(2100, 1, 1)].each do |outside|
-      expect(fiscal_year.include?(outside)).to be(false)
-      expect(fiscal_year.cover?(outside)).to be(false)
+  it 'does not hold a date outside_date the table' do
+    [Date.new(1900, 1, 1), Date.new(2100, 1, 1)].each do |outside_date|
+      expect(fiscal_year.include?(outside_date)).to be(false)
+      expect(fiscal_year.cover?(outside_date)).to be(false)
     end
   end
 
   it 'raises for the parts of a fiscal year that leave the table' do
     expect { described_class.new(2090).end_of_year }.to raise_error(NepaliCalendar::OutOfRange)
     expect { described_class.new(2090).period }.to raise_error(NepaliCalendar::OutOfRange)
-    first = described_class.for(NepaliCalendar::BsDate.new(2000, 1, 1))
-    expect { first.beginning_of_year }.to raise_error(NepaliCalendar::OutOfRange)
+    first_fiscal_year = described_class.for(NepaliCalendar::BsDate.new(2000, 1, 1))
+    expect { first_fiscal_year.beginning_of_year }.to raise_error(NepaliCalendar::OutOfRange)
   end
 
   describe '.fiscal_years_list_in_ad' do
@@ -100,7 +100,7 @@ RSpec.describe NepaliCalendar::FiscalYear do # rubocop:disable RSpec/MultipleDes
 
     it 'leaves no gap and no overlap between neighbours' do
       periods = described_class.fiscal_years_list_in_ad(Date.new(2001, 1, 1))
-      expect(periods.each_cons(2)).to all(satisfy { |a, b| b.start_date == a.end_date + 1 })
+      expect(periods.each_cons(2)).to all(satisfy { |earlier, later| later.start_date == earlier.end_date + 1 })
     end
 
     it 'is empty when the date is after next fiscal year' do

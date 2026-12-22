@@ -40,8 +40,8 @@ puts JSON.generate(
   durations: [date + 1.day, date + 2.months, date - 1.year, date + 1.week].map(&:to_s),
   hours: begin
     date + 1.hour
-  rescue ArgumentError => e
-    e.class.name
+  rescue ArgumentError => error
+    error.class.name
   end,
   legacy: NepaliCalendar::AdCalendar.bs_to_ad(2072, 4, 1).to_json,
 )

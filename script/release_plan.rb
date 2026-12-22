@@ -12,13 +12,13 @@ module ReleasePlan
 
   class << self
     def call
-      last = last_tag
-      return { 'RELEASE' => 'no', 'LAST_TAG' => last } unless shipped_changes?(last)
+      tag = last_tag
+      return { 'RELEASE' => 'no', 'LAST_TAG' => tag } unless shipped_changes?(tag)
 
-      version = next_version(last.delete_prefix('v'), current_version)
+      version = next_version(tag.delete_prefix('v'), current_version)
       abort("tag v#{version} already exists") if tag?("v#{version}")
 
-      { 'RELEASE' => 'yes', 'LAST_TAG' => last, 'VERSION' => version }
+      { 'RELEASE' => 'yes', 'LAST_TAG' => tag, 'VERSION' => version }
     end
 
     private
@@ -44,23 +44,25 @@ module ReleasePlan
     end
 
     # The last tag's patch number plus one, unless a pull request already raised the version.
-    def next_version(last, current)
-      if current == last
-        major, minor, patch = last.split('.').map(&:to_i)
+    def next_version(released, declared)
+      if declared == released
+        major, minor, patch = released.split('.').map(&:to_i)
         return "#{major}.#{minor}.#{patch + 1}"
       end
-      abort("version #{current} is older than the last tag v#{last}") if Gem::Version.new(current) < Gem::Version.new(last)
+      if Gem::Version.new(declared) < Gem::Version.new(released)
+        abort("version #{declared} is older than the last tag v#{released}")
+      end
 
-      current
+      declared
     end
 
     def tag?(name)
       system('git', 'rev-parse', '--quiet', '--verify', "refs/tags/#{name}", out: File::NULL)
     end
 
-    def git(*args)
-      output = IO.popen(['git', *args], &:read)
-      abort("git #{args.first} failed") unless Process.last_status.success?
+    def git(*arguments)
+      output = IO.popen(['git', *arguments], &:read)
+      abort("git #{arguments.first} failed") unless Process.last_status.success?
 
       output
     end

@@ -12,8 +12,8 @@ module NepaliCalendar
                         .each_with_object([EPOCH]) { |length, starts| starts << (starts.last + length) }
                         .freeze
 
-    FIRST_JD = MONTH_STARTS.first
-    LAST_JD = MONTH_STARTS.last - 1
+    FIRST_JULIAN_DAY = MONTH_STARTS.first
+    LAST_JULIAN_DAY = MONTH_STARTS.last - 1
 
     module_function
 
@@ -21,25 +21,25 @@ module NepaliCalendar
       YEARS.cover?(year)
     end
 
-    def jd?(jd)
-      jd.between?(FIRST_JD, LAST_JD)
+    def julian_day?(julian_day)
+      julian_day.between?(FIRST_JULIAN_DAY, LAST_JULIAN_DAY)
     end
 
     def days_in_month(year, month)
       MONTH_LENGTHS[year]&.[](month - 1) if month.between?(1, 12)
     end
 
-    def jd(year, month, day)
+    def julian_day(year, month, day)
       MONTH_STARTS[((year - FIRST_YEAR) * 12) + month - 1] + day - 1
     end
 
-    def civil(jd)
-      unless jd?(jd)
-        raise OutOfRange, "#{::Date.jd(jd)} is outside BS #{FIRST_YEAR}..#{LAST_YEAR}"
+    def civil(julian_day)
+      unless julian_day?(julian_day)
+        raise OutOfRange, "#{::Date.jd(julian_day)} is outside BS #{FIRST_YEAR}..#{LAST_YEAR}"
       end
 
-      index = MONTH_STARTS.bsearch_index { |start| start > jd } - 1
-      [FIRST_YEAR + (index / 12), (index % 12) + 1, jd - MONTH_STARTS[index] + 1]
+      index = MONTH_STARTS.bsearch_index { |month_start| month_start > julian_day } - 1
+      [FIRST_YEAR + (index / 12), (index % 12) + 1, julian_day - MONTH_STARTS[index] + 1]
     end
   end
 end

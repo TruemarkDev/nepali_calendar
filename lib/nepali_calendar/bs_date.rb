@@ -23,19 +23,23 @@ module NepaliCalendar
     DIRECTIVE = /%(-)?([YymdejBbAaF%])/
     DURATION_UNITS = [:years, :months, :weeks, :days].freeze
 
-    attr_reader :year, :month, :day, :jd
+    attr_reader :year, :month, :day, :julian_day
+
+    # Ruby's Date calls it jd.
+    alias jd julian_day
 
     class << self
-      def jd(jd)
-        new(*Table.civil(jd))
+      def julian_day(julian_day)
+        new(*Table.civil(julian_day))
       end
+      alias jd julian_day
 
       def today
-        jd(::Date.today.jd)
+        julian_day(::Date.today.jd)
       end
 
       def current
-        jd((::Date.respond_to?(:current) ? ::Date.current : ::Date.today).jd)
+        julian_day((::Date.respond_to?(:current) ? ::Date.current : ::Date.today).jd)
       end
 
       def parse(string)
@@ -75,13 +79,13 @@ module NepaliCalendar
       @year = year
       @month = month
       @day = day
-      @jd = Table.jd(year, month, day)
+      @julian_day = Table.julian_day(year, month, day)
       freeze
     end
     # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
 
     def to_date
-      ::Date.jd(jd)
+      ::Date.jd(julian_day)
     end
 
     def to_bs
@@ -89,11 +93,11 @@ module NepaliCalendar
     end
 
     def wday
-      (jd + 1) % 7
+      (julian_day + 1) % 7
     end
 
     def yday
-      jd - Table.jd(year, 1, 1) + 1
+      julian_day - Table.julian_day(year, 1, 1) + 1
     end
 
     def days_in_month
@@ -110,11 +114,11 @@ module NepaliCalendar
 
     # Takes a number of days or an Active Support duration.
     def +(other)
-      other.respond_to?(:parts) ? advance(other.parts, 1) : self.class.jd(jd + other)
+      other.respond_to?(:parts) ? advance(other.parts, 1) : self.class.julian_day(julian_day + other)
     end
 
     def -(other)
-      return jd - other.jd if other.is_a?(BsDate)
+      return julian_day - other.julian_day if other.is_a?(BsDate)
 
       other.respond_to?(:parts) ? advance(other.parts, -1) : self + -other
     end
@@ -189,15 +193,15 @@ module NepaliCalendar
     end
 
     def <=>(other)
-      jd <=> other.jd if other.is_a?(BsDate)
+      julian_day <=> other.julian_day if other.is_a?(BsDate)
     end
 
     def eql?(other)
-      other.instance_of?(self.class) && jd == other.jd
+      other.instance_of?(self.class) && julian_day == other.julian_day
     end
 
     def hash
-      [self.class, jd].hash
+      [self.class, julian_day].hash
     end
 
     def to_s
@@ -228,7 +232,7 @@ module NepaliCalendar
     end
 
     def date_units(parts)
-      units = parts.each_with_object(Hash.new(0)) { |(unit, count), sums| sums[unit] += count }
+      units = parts.each_with_object(Hash.new(0)) { |(unit, count), totals| totals[unit] += count }
       return units if units.all? { |unit, count| DURATION_UNITS.include?(unit) ? count.is_a?(Integer) : count.zero? }
 
       raise ArgumentError, "a BS date moves by whole years, months, weeks and days, not #{parts.to_h}"

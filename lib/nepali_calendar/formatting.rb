@@ -37,13 +37,13 @@ module NepaliCalendar
       when 'y' then pad(year % 100, padded)
       when 'm' then pad(month, padded)
       when 'd' then pad(day, padded)
-      when 'e' then pad(day, padded, with: ' ')
+      when 'e' then pad(day, padded, fill: ' ')
       else pad(yday, padded, width: 3)
       end
     end
 
-    def pad(number, padded, width: 2, with: '0')
-      padded ? number.to_s.rjust(width, with) : number.to_s
+    def pad(number, padded, width: 2, fill: '0')
+      padded ? number.to_s.rjust(width, fill) : number.to_s
     end
   end
 end

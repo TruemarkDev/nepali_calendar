@@ -49,7 +49,7 @@ BsDate.new(2082, 3, -1)    # => #<NepaliCalendar::BsDate 2082-03-32>
 BsDate.valid_date?(2082, 4, 32)  # => false
 ```
 
-`wday` counts from 0 for Aaitabar (Sunday), like `Date#wday`. `parse` accepts a four-digit year, then month and day, separated by `-`, `/` or `.`.
+`wday` counts from 0 for Aaitabar (Sunday), like `Date#wday`. `date.julian_day` and `BsDate.julian_day(number)` convert to and from the Julian day number; `jd` remains as an alias of both, for parity with Ruby's `Date`. `parse` accepts a four-digit year, then month and day, separated by `-`, `/` or `.`.
 
 `BsDate.today` follows `Date.today`, the system time zone. `BsDate.current` follows `Date.current` when Active Support provides it, so in Rails it uses the application's time zone.
 

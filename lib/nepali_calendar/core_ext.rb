@@ -3,7 +3,7 @@
 # Adds #to_bs to ::Date.
 class Date
   def to_bs
-    NepaliCalendar::BsDate.jd(jd)
+    NepaliCalendar::BsDate.julian_day(jd)
   end
 end
 

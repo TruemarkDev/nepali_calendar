@@ -23,17 +23,17 @@ RSpec.describe NepaliCalendar::Month do
     expect(weeks.last.last.wday).to eq(6)
     expect(weeks.first).to include(month.first_day)
     expect(weeks.last).to include(month.last_day)
-    expect(weeks.flatten.each_cons(2)).to all(satisfy { |a, b| b - a == 1 })
+    expect(weeks.flatten.each_cons(2)).to all(satisfy { |earlier, later| later - earlier == 1 })
   end
 
   it 'leaves the days outside the table empty in its first and last month' do
-    first = described_class.new(2000, 1)
-    last = described_class.new(2090, 12)
+    first_month = described_class.new(2000, 1)
+    last_month = described_class.new(2090, 12)
 
-    expect(first.weeks.first).to eq([nil, nil, nil, *first.dates.first(4)])
-    expect(first.weeks.flatten.compact).to start_with(first.first_day)
-    expect(last.weeks.flatten.compact.last).to eq(last.last_day)
-    expect(last.weeks.map(&:size).uniq).to eq([7])
+    expect(first_month.weeks.first).to eq([nil, nil, nil, *first_month.dates.first(4)])
+    expect(first_month.weeks.flatten.compact).to start_with(first_month.first_day)
+    expect(last_month.weeks.flatten.compact.last).to eq(last_month.last_day)
+    expect(last_month.weeks.map(&:size).uniq).to eq([7])
   end
 
   it 'knows whether it is the first or the last month of the table' do
@@ -84,9 +84,9 @@ RSpec.describe NepaliCalendar::Month do
   end
 
   it 'does not hold a date outside the table' do
-    [Date.new(1900, 1, 1), Date.new(2100, 1, 1)].each do |outside|
-      expect(month.include?(outside)).to be(false)
-      expect(month.cover?(outside)).to be(false)
+    [Date.new(1900, 1, 1), Date.new(2100, 1, 1)].each do |outside_date|
+      expect(month.include?(outside_date)).to be(false)
+      expect(month.cover?(outside_date)).to be(false)
     end
   end
 end

@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 RSpec.describe 'conversion between AD and BS' do
-  let(:first) { Date.new(1943, 4, 14) }
-  let(:last) { Date.new(2034, 4, 13) }
+  let(:first_date) { Date.new(1943, 4, 14) }
+  let(:last_date) { Date.new(2034, 4, 13) }
 
   # One walk over the whole table, so that each day is checked against the one before it.
   it 'round-trips every day of the table and never skips or repeats one' do # rubocop:disable RSpec/ExampleLength
     previous = nil
-    (first..last).each do |ad|
-      bs = ad.to_bs
-      raise "#{ad} did not round-trip through #{bs}" unless bs.to_date == ad
-      raise "#{bs} has the wrong weekday" unless bs.wday == ad.wday
+    (first_date..last_date).each do |ad_date|
+      bs = ad_date.to_bs
+      raise "#{ad_date} did not round-trip through #{bs}" unless bs.to_date == ad_date
+      raise "#{bs} has the wrong weekday" unless bs.wday == ad_date.wday
 
       if previous
         expected = previous.day == previous.days_in_month ? 1 : previous.day + 1
@@ -44,11 +44,11 @@ RSpec.describe 'conversion between AD and BS' do
     [2082, 1, 1] => '2025-04-14',
     [2086, 1, 1] => '2029-04-14',
     [2090, 12, 30] => '2034-04-13'
-  }.each do |(year, month, day), iso|
-    it "maps BS #{year}-#{month}-#{day} to #{iso} and back" do
+  }.each do |(year, month, day), iso_date|
+    it "maps BS #{year}-#{month}-#{day} to #{iso_date} and back" do
       bs = NepaliCalendar::BsDate.new(year, month, day)
-      expect(bs.to_date).to eq(Date.iso8601(iso))
-      expect(Date.iso8601(iso).to_bs).to eq(bs)
+      expect(bs.to_date).to eq(Date.iso8601(iso_date))
+      expect(Date.iso8601(iso_date).to_bs).to eq(bs)
     end
   end
 
@@ -62,16 +62,16 @@ RSpec.describe 'conversion between AD and BS' do
                2028-10-17 2028-11-16 2028-12-16 2029-01-14 2029-02-13 2029-03-14]
   }.each do |year, first_days|
     it "starts every month of #{year} on the day Nepali Patro publishes" do
-      first_days.each.with_index(1) do |iso, month|
-        expect(NepaliCalendar::BsDate.new(year, month, 1).to_date).to eq(Date.iso8601(iso))
-        expect(Date.iso8601(iso).to_bs).to eq(NepaliCalendar::BsDate.new(year, month, 1))
+      first_days.each.with_index(1) do |iso_date, month|
+        expect(NepaliCalendar::BsDate.new(year, month, 1).to_date).to eq(Date.iso8601(iso_date))
+        expect(Date.iso8601(iso_date).to_bs).to eq(NepaliCalendar::BsDate.new(year, month, 1))
       end
     end
   end
 
   it 'raises OutOfRange on either side of the table' do
-    expect { (first - 1).to_bs }.to raise_error(NepaliCalendar::OutOfRange)
-    expect { (last + 1).to_bs }.to raise_error(NepaliCalendar::OutOfRange)
+    expect { (first_date - 1).to_bs }.to raise_error(NepaliCalendar::OutOfRange)
+    expect { (last_date + 1).to_bs }.to raise_error(NepaliCalendar::OutOfRange)
     expect { NepaliCalendar::BsDate.new(1999, 12, 30) }.to raise_error(NepaliCalendar::OutOfRange)
     expect { NepaliCalendar::BsDate.new(2091, 1, 1) }.to raise_error(NepaliCalendar::OutOfRange)
   end

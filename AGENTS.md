@@ -23,6 +23,7 @@ A Ruby gem (Ruby 3.3+) that converts between Bikram Sambat (BS) and Gregorian (A
 - **Month-length data** changes go in `lib/nepali_calendar/month_lengths.rb`, with a spec that cites the published source and the date it was read.
 - No runtime dependencies. Nothing from Rails or Active Support in `lib/` outside the railtie and view helper. The one existing exception is `BsDate.current`, which uses `Date.current` only when it is defined.
 - Value objects stay immutable.
+- Names say what the value is: no abbreviations or single letters. `bs` and `ad` are the calendars' names, and `jd` stays only as the alias that mirrors Ruby's `Date`. RuboCop enforces the length; the meaning is on you.
 - Errors descend from `NepaliCalendar::Error` (itself a `Date::Error`).
 - Ruby style is Shopify's (`rubocop-shopify`, with the performance, rspec and rake plugins), with one owner override: single-quoted strings everywhere, double quotes only when the string needs interpolation or an escape sequence (enforced by `Style/StringLiterals`).
 - Every behaviour change comes with a spec.

@@ -53,6 +53,24 @@ Style/QuotedSymbols:
   Enabled: true
   EnforcedStyle: single_quotes
 
+# Names say what the value is: no single letters or two-letter abbreviations. The exceptions are the two
+# calendars' own names, bs (Bikram Sambat) and ad (Gregorian), which the public API uses throughout.
+Naming/MethodParameterName:
+  MinNameLength: 3
+  AllowedNames: &calendar_names
+    - bs
+    - ad
+Naming/BlockParameterName:
+  MinNameLength: 3
+  AllowedNames: *calendar_names
+# Covers local, instance and other variables, which the two cops above do not. `_` still marks an unused value.
+Naming/VariableName:
+  ForbiddenPatterns:
+    - '\A[@$]*(?!(?:bs|ad)\z)[a-z0-9]{1,2}\z'
+# Its default name for a rescued exception is `e`, which the rule above forbids.
+Naming/RescuedExceptionsVariableName:
+  PreferredName: error
+
 # Shopify leaves this off; hold lines to the 120 columns its config names.
 Layout/LineLength:
   Enabled: true
