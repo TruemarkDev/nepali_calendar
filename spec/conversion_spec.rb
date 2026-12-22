@@ -52,6 +52,34 @@ RSpec.describe 'conversion between AD and BS' do
     end
   end
 
+  # Falgun 2081 has 29 days and Chaitra 31. Read 2026-12-22 on
+  # https://www.hamropatro.com/calendar/2081/12, https://www.saralpatro.com/2081 and
+  # https://usemiti.com/month-dates/2081. Dated outside calendar sites: Chaitra 7 was 20 March 2025 (SEE routine,
+  # https://www.collegesnepal.com/notice/see-exam-schedule-of-2081-published-by-national-examinations-board/) and
+  # Chaitra 15 was 28 March 2025 (https://www.pardafas.com/2025/03/28/121064/).
+  describe 'the end of BS 2081' do
+    {
+      [2081, 11, 1] => '2025-02-13',
+      [2081, 11, 29] => '2025-03-13',
+      [2081, 12, 1] => '2025-03-14',
+      [2081, 12, 7] => '2025-03-20',
+      [2081, 12, 15] => '2025-03-28',
+      [2081, 12, 31] => '2025-04-13',
+      [2082, 1, 1] => '2025-04-14',
+    }.each do |(year, month, day), iso_date|
+      it "maps BS #{year}-#{month}-#{day} to #{iso_date} and back" do
+        bs = NepaliCalendar::BsDate.new(year, month, day)
+        expect(bs.to_date).to eq(Date.iso8601(iso_date))
+        expect(Date.iso8601(iso_date).to_bs).to eq(bs)
+      end
+    end
+
+    it 'has no Falgun 30' do
+      expect(NepaliCalendar::BsDate.valid_date?(2081, 11, 30)).to be(false)
+      expect { NepaliCalendar::BsDate.new(2081, 11, 30) }.to raise_error(NepaliCalendar::InvalidDate)
+    end
+  end
+
   # The first day of each month as shown on nepalipatro.com.np, read 2026-12-22.
   {
     2083 => %w[2026-04-14 2026-05-15 2026-06-15 2026-07-17 2026-08-17 2026-09-17

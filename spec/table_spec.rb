@@ -29,10 +29,10 @@ RSpec.describe NepaliCalendar::Table do
     expect(described_class::MONTH_STARTS).to be_frozen
   end
 
-  # At this digest the table was compared day by day with version 1.0.1 on 2026-12-22; a deliberate data correction
-  # updates the digest together with a spec citing its source.
+  # At this digest the table differs from version 1.0.1 only in Falgun and Chaitra 2081 (see conversion_spec.rb for the
+  # sources). A deliberate data correction updates the digest together with a spec citing its source.
   it 'has not changed in any month' do
     digest = Digest::SHA256.hexdigest(NepaliCalendar::MONTH_LENGTHS.to_a.inspect)
-    expect(digest).to eq('922b18c0755f910472eb3e78c8a4ba128e50b2166dcc8700b724309ebc09a6f0')
+    expect(digest).to eq('dfbac9ff3fbfa131aebbf03864f5b98c7cb72100c3009621f2a70f0fae1a4f59')
   end
 end

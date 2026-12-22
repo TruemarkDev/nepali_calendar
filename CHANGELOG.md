@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+
+- Month lengths of BS 2081: Falgun has 29 days, not 30, and Chaitra has 31, not
+  30. The year is still 366 days, so no other month or year moves.
+- The 31 AD dates from 2025-03-14 to 2025-04-13 now convert to a different BS
+  date, one day on from before: 2025-03-14 is 1 Chaitra 2081 (was 30 Falgun) and
+  2025-04-13 is 31 Chaitra 2081 (was 30 Chaitra). `2081-11-30` is now an invalid
+  date and `2081-12-31` is a valid one.
+- A date entered in BS for Chaitra 2081 and converted with the old table was
+  stored one day late in AD. Upgrading does not change stored dates; check any
+  that were entered that way.
+- Sources, read 2026-12-22:
+  [Hamro Patro](https://www.hamropatro.com/calendar/2081/12),
+  [Saral Patro](https://www.saralpatro.com/2081),
+  [Miti](https://usemiti.com/month-dates/2081), the
+  [SEE 2081 routine](https://www.collegesnepal.com/notice/see-exam-schedule-of-2081-published-by-national-examinations-board/)
+  (7 Chaitra is 20 March 2025) and a
+  [news report](https://www.pardafas.com/2025/03/28/121064/) dated 15 Chaitra
+  on 28 March 2025.
+
 ## 2.0.0
 
 A rewrite. The 1.x entry points (`BsCalendar.ad_to_bs`, `AdCalendar.bs_to_ad`,
