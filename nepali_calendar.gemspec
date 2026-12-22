@@ -1,30 +1,23 @@
 # frozen_string_literal: true
 
-$:.push File.expand_path("../lib", __FILE__)
-# Maintain your gem's version:
-require 'nepali_calendar/version'
+require_relative 'lib/nepali_calendar/version'
 
-# Describe your gem and declare its dependencies:
 Gem::Specification.new do |spec|
   spec.name                   = 'nepali_calendar'
   spec.version                = NepaliCalendar::VERSION
-  spec.authors                = ['Lal B. Saud']
+  spec.authors                = ['Lal B. Saud', 'Truemark']
   spec.email                  = ['lalusaud@gmail.com']
-  spec.summary                = 'Get dates for BS & AD Calendars'
-  spec.description            = 'Generate Nepali Calendar (Bikram Sambat) and convert dates between BS & AD.'
-  spec.homepage               = 'https://github.com/lalusaud/nepali_calendar'
+  spec.summary                = 'Bikram Sambat dates for Ruby'
+  spec.description            = 'Convert between Bikram Sambat (BS) and Gregorian (AD) dates, and work with ' \
+                                'Nepali dates, months and fiscal years as ordinary Ruby objects.'
+  spec.homepage               = 'https://github.com/TruemarkDev/nepali_calendar'
   spec.license                = 'MIT'
+  spec.required_ruby_version  = '>= 3.3'
 
-  spec.files                  = `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(test|spec|features)/}) }
-  spec.bindir                 = 'exe'
-  spec.executables            = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
-  spec.require_paths          = ['lib']
+  spec.metadata['source_code_uri'] = spec.homepage
+  spec.metadata['changelog_uri'] = "#{spec.homepage}/blob/master/CHANGELOG.md"
+  spec.metadata['rubygems_mfa_required'] = 'true'
 
-  spec.required_ruby_version  = '>= 2.4.0'
-  spec.add_dependency 'rails'
-
-  spec.add_development_dependency 'bundler'
-  spec.add_development_dependency 'rake'
-  spec.add_development_dependency 'rspec'
-  spec.add_development_dependency 'sqlite3'
+  spec.files = Dir['lib/**/*.rb', 'app/**/*.erb', 'CHANGELOG.md', 'MIT-LICENSE', 'README.md']
+  spec.require_paths = ['lib']
 end

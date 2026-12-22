@@ -1,37 +1,22 @@
 <div class="bs_calendar">
-  <%
-    if date_range.is_a?(Array)
-      date = date_range[0]
-      date_object = [ date ]
-
-      while(date.to_s != date_range[1].to_s)
-        option = {year: date.year, month: date.month, day: date.day, wday: date.wday}
-        date = NepaliCalendar::BsCalendar.travel 1, option
-        date_object << date
-      end
-    end
-  %>
-
-  <%= link_to '&laquo; Previous'.html_safe, start_date: travel(-1, date_range[0]) %>
-  <%= "#{start_date.month_name}, #{start_date.year}" %>
-  <%= link_to 'Next &raquo;'.html_safe, start_date: travel(1, date_range[1]) %>
+  <%= link_to '« Previous', { start_date: month.pred.first_day.to_s } unless month.first? %>
+  <%= month.name %>, <%= month.year %>
+  <%= link_to 'Next »', { start_date: month.succ.first_day.to_s } unless month.last? %>
 
   <table class="table table-stripped">
     <thead>
       <tr>
-        <% NepaliCalendar::BsCalendar::DAYNAMES[1..7].each do |day| %>
-          <%= content_tag :th, day %>
+        <% NepaliCalendar::BsDate::DAYNAMES.each do |name| %>
+          <th><%= name %></th>
         <% end %>
       </tr>
     </thead>
 
     <tbody>
-      <% date_object.each_slice(7) do |week| %>
+      <% month.weeks.each do |week| %>
         <tr>
           <% week.each do |day| %>
-            <%= content_tag :td do %>
-              <%= block.call day %>
-            <% end %>
+            <td><%= capture(day, &block) if day %></td>
           <% end %>
         </tr>
       <% end %>

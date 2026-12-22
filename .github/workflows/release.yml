@@ -1,0 +1,249 @@
+# Release. Modelled on sindri's release workflow.
+#
+# Every push to master runs this job. When a file that ships in the gem (lib/,
+# app/, the gemspec) changed since the last v<version> tag, it:
+# 1. picks the version with script/release_plan.rb: the last tag's patch number
+#    plus one, or version.rb's own version when a pull request already raised
+#    it (that is how a minor or major release is asked for);
+# 2. writes that version to version.rb in one commit, "release: v<version>",
+#    when the file does not already say it;
+# 3. runs `bundle exec rake` on that commit and builds the gem from it;
+# 4. stages a DRAFT GitHub release with the notes, the .gem and SHA256SUMS.txt;
+# 5. pushes the commit (if any) and the tag in one atomic push, which is
+#    refused if master moved meanwhile (the draft is then deleted, and the run
+#    for the newer push releases);
+# 6. publishes the draft. Nothing comes after that.
+# A release is never overwritten: an existing tag or published release for the
+# version stops the job. If a run ends between the push and the publish, the
+# next push to master publishes the complete draft left for the last tag.
+#
+# A pull request that changes this file runs the same job as a dry run:
+# everything but the draft, the push and the publish.
+#
+# Nothing is pushed to rubygems.org. The name nepali_calendar there belongs to
+# the upstream author (owner lalusaud; latest version 1.0.1, from 2015, checked
+# 2026-12-22 with `gem info -r` and the RubyGems owners API). Applications
+# install this fork from GitHub.
+#
+# The push uses the automatic GITHUB_TOKEN. Events it causes do not start new
+# workflow runs (workflow_dispatch, repository_dispatch and approval-gated
+# pull_request events aside):
+# https://docs.github.com/en/actions/concepts/security/github_token
+# So this push does not start this workflow again, and ci.yml does NOT run on
+# the version commit or the tag. The only check that commit gets is the
+# `bundle exec rake` below, on one Ruby version. The commit changes nothing but
+# version.rb; the next push or pull request runs the full matrix on it.
+#
+# Not yet run: see the first dry run and the first release for proof.
+
+name: Release
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    paths: ['.github/workflows/release.yml']
+
+permissions: {}
+
+# One release at a time, and a run is never cancelled mid-publish. GitHub keeps
+# one pending run per group and replaces it with a newer one, which covers the
+# same commits. Dry runs have a group per pull request.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'release' || format('release-dry-run-{0}', github.ref) }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      # The token is not left in the git config: only the steps that call
+      # GitHub are given it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+
+      - name: Decide whether to release, and the version
+        shell: bash
+        run: |
+          set -euo pipefail
+          plan="$(ruby script/release_plan.rb)"
+          echo "$plan"
+          echo "$plan" >> "$GITHUB_ENV"
+          dry=no
+          [ "$GITHUB_EVENT_NAME" = push ] || dry=yes
+          echo "DRY_RUN=$dry" >> "$GITHUB_ENV"
+          echo "CHANGES_HEAD=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      # A draft is complete when it was built from the tagged commit and holds
+      # both assets. Anything else is left for the owner.
+      - name: Publish a complete draft left for the last tag
+        if: env.DRY_RUN == 'no'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit="$(git rev-list -n 1 "$LAST_TAG")"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[]' > "$RUNNER_TEMP/releases.json"
+          id="$(jq -rs --arg tag "$LAST_TAG" --arg commit "Commit: $commit" \
+            --arg gem "nepali_calendar-${LAST_TAG#v}.gem" '
+              map(select(.tag_name == $tag))
+              | if any(.draft | not) then empty else
+                  map(select((.body // "" | contains($commit))
+                    and ([.assets[] | select(.state == "uploaded") | .name] | contains([$gem, "SHA256SUMS.txt"]))))
+                  | first | .id // empty
+                end' "$RUNNER_TEMP/releases.json")"
+          if [ -z "$id" ]; then
+            echo "no unpublished release to finish for $LAST_TAG"
+            exit 0
+          fi
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false > /dev/null
+          echo "published the complete draft release $id for $LAST_TAG"
+
+      - name: Nothing to release
+        if: env.RELEASE == 'no'
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "no shipped file (lib/, app/, the gemspec) changed since $LAST_TAG; nothing to release"
+
+      - name: Refuse to overwrite a release
+        if: env.RELEASE == 'yes'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if found="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" 2>&1)"; then
+            echo "a release for v$VERSION already exists; refusing to overwrite it" >&2
+            exit 1
+          fi
+          case "$found" in
+            *'HTTP 404'*) echo "no release for v$VERSION yet" ;;
+            *) echo "checking for a release failed: $found" >&2; exit 1 ;;
+          esac
+
+      - name: Write the version in one commit
+        if: env.RELEASE == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=lib/nepali_calendar/version.rb
+          sed -i -E "s/(VERSION = )'[^']*'/\1'$VERSION'/" "$file"
+          written="$(ruby -r "./$file" -e 'print NepaliCalendar::VERSION')"
+          if [ "$written" != "$VERSION" ]; then
+            echo "$file says $written after the edit, not $VERSION" >&2
+            exit 1
+          fi
+          if git diff --quiet -- "$file"; then
+            echo "$file already says $VERSION; no commit needed"
+          else
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "release: v$VERSION" -- "$file"
+          fi
+          git log -1 --format='%H %s'
+
+      - name: Test
+        if: env.RELEASE == 'yes'
+        run: bundle exec rake
+
+      - name: Build the gem, its checksum and the notes
+        if: env.RELEASE == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code HEAD
+          mkdir -p dist
+          gem build nepali_calendar.gemspec --output "dist/nepali_calendar-$VERSION.gem"
+          (cd dist && sha256sum "nepali_calendar-$VERSION.gem" > SHA256SUMS.txt)
+          {
+            echo "## Changes since $LAST_TAG"
+            echo
+            git log --first-parent --format='- %s (%h)' "$LAST_TAG..$CHANGES_HEAD"
+            echo
+            echo "## Build"
+            echo
+            echo "- Commit: $(git rev-parse HEAD)"
+            echo "- $(ruby -v)"
+            echo "- CI run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md" dist/SHA256SUMS.txt
+
+      # The draft holds every asset before anything is pushed.
+      - name: Stage the draft release with its assets
+        if: env.RELEASE == 'yes' && env.DRY_RUN == 'no'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id="$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="v$VERSION" -f name="v$VERSION" -F draft=true \
+            -F body=@"$RUNNER_TEMP/release-notes.md" --jq .id)"
+          echo "RELEASE_ID=$id" >> "$GITHUB_ENV"
+          echo "created draft release $id for v$VERSION"
+          for file in "nepali_calendar-$VERSION.gem" SHA256SUMS.txt; do
+            if ! gh api --method POST -H 'Content-Type: application/octet-stream' \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$file" \
+              --input "dist/$file" > /dev/null; then
+              echo "uploading $file failed" >&2
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$id" || true
+              exit 1
+            fi
+            echo "uploaded $file"
+          done
+
+      # The version commit and its tag reach master together, or neither does.
+      # A push that is not a fast-forward of master is refused.
+      - name: Push the version commit and the tag
+        if: env.RELEASE == 'yes' && env.DRY_RUN == 'no'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git -c tag.gpgSign=false tag "v$VERSION"
+          if ! git push --atomic origin HEAD:refs/heads/master "refs/tags/v$VERSION"; then
+            # The answer can be lost after GitHub accepted the push.
+            remote="$(git ls-remote origin "refs/tags/v$VERSION" | cut -f1)"
+            if [ "$remote" != "$(git rev-parse HEAD)" ]; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+              echo "the push was refused (did master move?). Nothing was released." >&2
+              exit 1
+            fi
+          fi
+          echo "pushed $(git rev-parse HEAD) to master with tag v$VERSION"
+
+      - name: Publish the release
+        if: env.RELEASE == 'yes' && env.DRY_RUN == 'no'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false --jq .html_url
+
+      - name: Dry run, nothing pushed or published
+        if: env.DRY_RUN == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RELEASE" = no ]; then
+            echo "would release nothing: no shipped file changed since $LAST_TAG"
+            exit 0
+          fi
+          echo "would push $(git rev-parse HEAD) to master with tag v$VERSION and publish:"
+          ls -l dist
+          cat dist/SHA256SUMS.txt "$RUNNER_TEMP/release-notes.md"
