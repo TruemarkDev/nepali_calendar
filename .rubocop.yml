@@ -1,0 +1,88 @@
+inherit_gem:
+  rubocop-shopify: rubocop.yml
+
+plugins:
+  - rubocop-performance
+  - rubocop-rake
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+
+# Shopify leaves all Metrics off; this gem is small enough to hold to RuboCop's default limits.
+Metrics/AbcSize:
+  Enabled: true
+Metrics/BlockLength:
+  Enabled: true
+  AllowedMethods:
+    - describe
+    - context
+    - new
+  Exclude:
+    - "spec/**/*.rb"
+    - "*.gemspec"
+Metrics/BlockNesting:
+  Enabled: true
+Metrics/ClassLength:
+  Enabled: true
+  # BsDate mirrors the public surface of ::Date in one value object; splitting it would only scatter that API.
+  Max: 180
+Metrics/CollectionLiteralLength:
+  Enabled: true
+Metrics/CyclomaticComplexity:
+  Enabled: true
+Metrics/MethodLength:
+  Enabled: true
+Metrics/ModuleLength:
+  Enabled: true
+Metrics/ParameterLists:
+  Enabled: true
+Metrics/PerceivedComplexity:
+  Enabled: true
+Style/Documentation:
+  Enabled: true
+# Owner preference, matches the sibling apps: single quotes unless interpolating or escaping.
+Style/StringLiterals:
+  Enabled: true
+  EnforcedStyle: single_quotes
+Style/StringLiteralsInInterpolation:
+  Enabled: true
+  EnforcedStyle: single_quotes
+Style/QuotedSymbols:
+  Enabled: true
+  EnforcedStyle: single_quotes
+
+# Shopify leaves this off; hold lines to the 120 columns its config names.
+Layout/LineLength:
+  Enabled: true
+  Max: 120
+
+# Examples group related assertions about one behaviour; the limit caps them at today's largest.
+RSpec/MultipleExpectations:
+  Max: 7
+
+# Table-like expectations read better whole; literals and heredocs count as one line each.
+RSpec/ExampleLength:
+  Max: 7
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+
+# These two specs cover behaviour that spans classes, so they are described by a sentence.
+RSpec/DescribeClass:
+  Exclude:
+    - "spec/conversion_spec.rb"
+    - "spec/legacy_spec.rb"
+    - "spec/railtie_spec.rb"
+
+# spec/support/rails_app.rb is a script that reports to its parent spec on stdout.
+RSpec/Output:
+  Exclude:
+    - "spec/support/**/*.rb"
+
+# Specs sit directly in spec/, without a nepali_calendar/ directory.
+RSpec/SpecFilePathFormat:
+  CustomTransform:
+    NepaliCalendar: ""

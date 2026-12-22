@@ -1,17 +1,21 @@
 # frozen_string_literal: true
 
 module NepaliCalendar
+  # Action View helpers for drawing a BS month.
   module ViewHelpers
     def bs_calendar(options = {}, &block)
-      raise 'Please pass a block to bs calendar' unless block_given?
+      raise ArgumentError, 'bs_calendar needs a block' unless block
 
-      NepaliCalendar::BsCalendar.new(self, options).render(&block)
+      render partial: 'nepali_calendar/bs_calendar',
+        locals: { month: options[:month] || bs_calendar_month, block: block }
     end
 
-    def travel(day, date)
-      option = { year: date.year, month: date.month, day: date.day, wday: date.wday }
-      date = NepaliCalendar::BsCalendar.travel(day, option)
-      "#{date.year}-#{date.month}-#{date.day}"
+    private
+
+    def bs_calendar_month
+      Month.for(BsDate.parse(params[:start_date]))
+    rescue NepaliCalendar::Error
+      Month.current
     end
   end
 end

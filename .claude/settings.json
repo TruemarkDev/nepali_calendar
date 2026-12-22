@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(bundle check)",
+      "Bash(bundle exec rake)",
+      "Bash(bundle exec rake spec)",
+      "Bash(bundle exec rake rubocop)",
+      "Bash(bundle exec rspec *)",
+      "Bash(bundle exec rubocop)",
+      "Bash(ruby -I lib benchmark/conversion.rb)"
+    ],
+    "ask": [
+      "Bash(bundle exec rake release*)",
+      "Bash(gem push *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/rubocop-file.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
