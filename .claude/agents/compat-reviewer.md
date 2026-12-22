@@ -9,7 +9,7 @@ You review changes to the nepali_calendar gem. Read `AGENTS.md` first. Do not ed
 
 ## Compatibility
 
-- Search `../LeaveBalanceApp` and `../PayrollApp` (`app`, `lib`, `config`, `spec`) for `NepaliCalendar` and check every call they make against the change.
+- If an application that depends on the gem is checked out on this machine, search its `app`, `lib`, `config` and `spec` for `NepaliCalendar` and check every call it makes against the change. Ask the owner where it is; do not name it in this repository.
 - Compare with the 1.x code (`git show e051ea4:<path>`, the 1.0.1 commit both apps had locked on 2026-12-22) for return types, `nil` versus raise, exception classes, string arguments, weekday numbering and `to_s` output.
 - A difference that is intended must be in `CHANGELOG.md` and have a spec.
 

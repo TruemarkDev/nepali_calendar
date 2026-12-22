@@ -2,7 +2,7 @@
 
 Guide for any agent working in this repository (Claude Code, Codex and others).
 
-A Ruby gem (Ruby 3.3+) that converts between Bikram Sambat (BS) and Gregorian (AD) dates and models BS dates, months and fiscal years. Two production Rails apps, `../LeaveBalanceApp` and `../PayrollApp`, use its 1.x API.
+A Ruby gem (Ruby 3.3+) that converts between Bikram Sambat (BS) and Gregorian (AD) dates and models BS dates, months and fiscal years. Production Rails applications use its 1.x API.
 
 ## Layout
 
